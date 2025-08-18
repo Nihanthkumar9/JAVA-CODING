@@ -1,0 +1,53 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Question class
+class Question {
+    private String question;
+    private String[] options;
+    private int answer;
+
+    public Question(String question, String[] options, int answer) {
+        this.question = question;
+        this.options = options;
+        this.answer = answer;
+    }
+
+    public void display() {
+        System.out.println(question);
+        for (int i = 0; i < options.length; i++)
+            System.out.println((i + 1) + ". " + options[i]);
+    }
+
+    public boolean checkAnswer(int userAnswer) {
+        return userAnswer == answer;
+    }
+}
+
+// Quiz class
+public class QuizApp {
+    public static void main(String[] args) {
+        ArrayList<Question> quiz = new ArrayList<>();
+        Scanner sc = new Scanner(System.in);
+
+        quiz.add(new Question("Capital of France?", new String[]{"Paris", "London", "Berlin", "Rome"}, 1));
+        quiz.add(new Question("5 + 7 = ?", new String[]{"10", "11", "12", "13"}, 3));
+        quiz.add(new Question("Java is ___", new String[]{"Snake", "Programming Language", "Coffee", "OS"}, 2));
+
+        int score = 0;
+        for (Question q : quiz) {
+            q.display();
+            System.out.print("Your answer: ");
+            int userAnswer = sc.nextInt();
+            if (q.checkAnswer(userAnswer)) {
+                System.out.println("Correct!\n");
+                score++;
+            } else {
+                System.out.println("Wrong!\n");
+            }
+        }
+
+        System.out.println("Quiz Over! Your score: " + score + "/" + quiz.size());
+        sc.close();
+    }
+}
