@@ -1,0 +1,97 @@
+Sorting & Searching Algorithms
+
+Description:
+A console program that implements multiple sorting and searching algorithms. Users can choose an algorithm to run on sample data. Demonstrates arrays, lists, and modular coding.
+
+code 
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Scanner;
+
+public class SortingSearchingDemo {
+
+    // Bubble Sort
+    public static void bubbleSort(ArrayList<Integer> list) {
+        int n = list.size();
+        for (int i = 0; i < n-1; i++) {
+            for (int j = 0; j < n-i-1; j++) {
+                if (list.get(j) > list.get(j+1)) {
+                    Collections.swap(list, j, j+1);
+                }
+            }
+        }
+    }
+
+    // Quick Sort
+    public static void quickSort(ArrayList<Integer> list, int low, int high) {
+        if (low < high) {
+            int pi = partition(list, low, high);
+            quickSort(list, low, pi-1);
+            quickSort(list, pi+1, high);
+        }
+    }
+
+    private static int partition(ArrayList<Integer> list, int low, int high) {
+        int pivot = list.get(high);
+        int i = low - 1;
+        for (int j = low; j < high; j++) {
+            if (list.get(j) <= pivot) {
+                i++;
+                Collections.swap(list, i, j);
+            }
+        }
+        Collections.swap(list, i+1, high);
+        return i+1;
+    }
+
+    // Binary Search (list must be sorted)
+    public static int binarySearch(ArrayList<Integer> list, int key) {
+        int left = 0, right = list.size() - 1;
+        while (left <= right) {
+            int mid = left + (right - left) / 2;
+            if (list.get(mid) == key) return mid;
+            if (list.get(mid) < key) left = mid + 1;
+            else right = mid - 1;
+        }
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ArrayList<Integer> data = new ArrayList<>();
+        System.out.println("Enter integers (space-separated):");
+        String[] input = sc.nextLine().split(" ");
+        for (String s : input) {
+            data.add(Integer.parseInt(s));
+        }
+
+        System.out.println("\nChoose operation:");
+        System.out.println("1. Bubble Sort");
+        System.out.println("2. Quick Sort");
+        System.out.println("3. Binary Search (after sorting)");
+
+        int choice = sc.nextInt();
+        switch (choice) {
+            case 1 -> {
+                bubbleSort(data);
+                System.out.println("Sorted using Bubble Sort: " + data);
+            }
+            case 2 -> {
+                quickSort(data, 0, data.size() - 1);
+                System.out.println("Sorted using Quick Sort: " + data);
+            }
+            case 3 -> {
+                Collections.sort(data);
+                System.out.println("Sorted List: " + data);
+                System.out.print("Enter key to search: ");
+                int key = sc.nextInt();
+                int index = binarySearch(data, key);
+                if (index != -1) System.out.println("Key found at index: " + index);
+                else System.out.println("Key not found!");
+            }
+            default -> System.out.println("Invalid choice!");
+        }
+        sc.close();
+    }
+}
