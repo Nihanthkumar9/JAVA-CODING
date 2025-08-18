@@ -1,0 +1,98 @@
+Personal Expense Tracker (GUI + Collections)
+
+Description:
+A simple GUI application to track personal expenses. Users can add expenses with categories, view all expenses, and see total spending.
+
+Code
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.util.ArrayList;
+
+// Expense class
+class Expense {
+    private String category;
+    private double amount;
+
+    public Expense(String category, double amount) {
+        this.category = category;
+        this.amount = amount;
+    }
+
+    public double getAmount() { return amount; }
+    public String getCategory() { return category; }
+
+    @Override
+    public String toString() {
+        return category + ": $" + amount;
+    }
+}
+
+// Expense Tracker GUI
+public class ExpenseTrackerGUI extends JFrame implements ActionListener {
+    private ArrayList<Expense> expenses = new ArrayList<>();
+    private JTextField categoryField, amountField;
+    private JTextArea displayArea;
+    private JButton addButton, viewButton, totalButton;
+
+    public ExpenseTrackerGUI() {
+        setTitle("Expense Tracker");
+        setSize(400, 400);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new FlowLayout());
+
+        add(new JLabel("Category:"));
+        categoryField = new JTextField(10);
+        add(categoryField);
+
+        add(new JLabel("Amount:"));
+        amountField = new JTextField(10);
+        add(amountField);
+
+        addButton = new JButton("Add Expense");
+        addButton.addActionListener(this);
+        add(addButton);
+
+        viewButton = new JButton("View Expenses");
+        viewButton.addActionListener(this);
+        add(viewButton);
+
+        totalButton = new JButton("Total Spending");
+        totalButton.addActionListener(this);
+        add(totalButton);
+
+        displayArea = new JTextArea(10, 30);
+        displayArea.setEditable(false);
+        add(new JScrollPane(displayArea));
+
+        setVisible(true);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        try {
+            if (e.getSource() == addButton) {
+                String category = categoryField.getText();
+                double amount = Double.parseDouble(amountField.getText());
+                expenses.add(new Expense(category, amount));
+                displayArea.append("Added: " + category + " - $" + amount + "\n");
+                categoryField.setText("");
+                amountField.setText("");
+            } else if (e.getSource() == viewButton) {
+                displayArea.setText("All Expenses:\n");
+                for (Expense ex : expenses) displayArea.append(ex + "\n");
+            } else if (e.getSource() == totalButton) {
+                double total = 0;
+                for (Expense ex : expenses) total += ex.getAmount();
+                displayArea.append("Total Spending: $" + total + "\n");
+            }
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this, "Please enter a valid number for amount.");
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(ExpenseTrackerGUI::new);
+    }
+}
