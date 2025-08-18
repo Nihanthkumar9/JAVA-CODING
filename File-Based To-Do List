@@ -1,0 +1,168 @@
+##File-Based To-Do List
+
+Description:
+A console program to maintain a persistent to-do list. Tasks are saved in a text file so they remain after the program exits. Users can add, remove, view, and mark tasks as done.
+
+Code
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Scanner;
+
+// Task class to hold task details
+class Task {
+    private String description;
+    private boolean isDone;
+
+    public Task(String description) {
+        this.description = description;
+        this.isDone = false;
+    }
+
+    public void markDone() {
+        isDone = true;
+    }
+
+    public String getStatus() {
+        return isDone ? "[Done]" : "[Pending]";
+    }
+
+    @Override
+    public String toString() {
+        return getStatus() + " " + description;
+    }
+
+    // Convert to file format
+    public String toFileString() {
+        return isDone + ";" + description;
+    }
+
+    // Convert from file line to Task
+    public static Task fromFileString(String line) {
+        String[] parts = line.split(";", 2);
+        Task task = new Task(parts[1]);
+        if (Boolean.parseBoolean(parts[0])) task.markDone();
+        return task;
+    }
+}
+
+// TaskManager class to handle operations
+class TaskManager {
+    private ArrayList<Task> tasks = new ArrayList<>();
+    private final String filename = "tasks.txt";
+    private Scanner scanner = new Scanner(System.in);
+
+    public TaskManager() {
+        loadTasks();
+    }
+
+    // Load tasks from file
+    private void loadTasks() {
+        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                tasks.add(Task.fromFileString(line));
+            }
+        } catch (FileNotFoundException e) {
+            System.out.println("No existing task file found, starting fresh!");
+        } catch (IOException e) {
+            System.out.println("Error reading tasks file: " + e.getMessage());
+        }
+    }
+
+    // Save tasks to file
+    private void saveTasks() {
+        try (BufferedWriter bw = new BufferedWriter(new FileWriter(filename))) {
+            for (Task t : tasks) {
+                bw.write(t.toFileString());
+                bw.newLine();
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving tasks: " + e.getMessage());
+        }
+    }
+
+    public void addTask() {
+        System.out.print("Enter task description: ");
+        String desc = scanner.nextLine();
+        tasks.add(new Task(desc));
+        saveTasks();
+        System.out.println("Task added!");
+    }
+
+    public void viewTasks() {
+        if (tasks.isEmpty()) {
+            System.out.println("No tasks found!");
+            return;
+        }
+        System.out.println("--- Your Tasks ---");
+        for (int i = 0; i < tasks.size(); i++) {
+            System.out.println((i + 1) + ". " + tasks.get(i));
+        }
+    }
+
+    public void markTaskDone() {
+        viewTasks();
+        System.out.print("Enter task number to mark done: ");
+        try {
+            int index = Integer.parseInt(scanner.nextLine()) - 1;
+            if (index >= 0 && index < tasks.size()) {
+                tasks.get(index).markDone();
+                saveTasks();
+                System.out.println("Task marked as done!");
+            } else {
+                System.out.println("Invalid task number!");
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number!");
+        }
+    }
+
+    public void deleteTask() {
+        viewTasks();
+        System.out.print("Enter task number to delete: ");
+        try {
+            int index = Integer.parseInt(scanner.nextLine()) - 1;
+            if (index >= 0 && index < tasks.size()) {
+                tasks.remove(index);
+                saveTasks();
+                System.out.println("Task deleted!");
+            } else {
+                System.out.println("Invalid task number!");
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("Please enter a valid number!");
+        }
+    }
+}
+
+// Main class
+public class ToDoListApp {
+    public static void main(String[] args) {
+        TaskManager manager = new TaskManager();
+        Scanner sc = new Scanner(System.in);
+        int choice;
+
+        do {
+            System.out.println("\n--- To-Do List Menu ---");
+            System.out.println("1. Add Task");
+            System.out.println("2. View Tasks");
+            System.out.println("3. Mark Task Done");
+            System.out.println("4. Delete Task");
+            System.out.println("0. Exit");
+            System.out.print("Enter choice: ");
+            choice = Integer.parseInt(sc.nextLine());
+
+            switch (choice) {
+                case 1 -> manager.addTask();
+                case 2 -> manager.viewTasks();
+                case 3 -> manager.markTaskDone();
+                case 4 -> manager.deleteTask();
+                case 0 -> System.out.println("Exiting...");
+                default -> System.out.println("Invalid choice!");
+            }
+        } while (choice != 0);
+
+        sc.close();
+    }
+}
